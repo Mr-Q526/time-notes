@@ -2,26 +2,43 @@
   "name": "floral-notes",
   "version": "1.0.0",
   "description": "拾光手记 - 拾起生活里细碎美好的时光，温暖又有纪念意义",
-  "repository": "github:mrq/floral-notes",
+  "main": "main.js",
+  "repository": "github:Mr-Q526/time-notes",
   "scripts": {
     "start": "electron .",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "build:mac": "electron-builder --mac",
     "build:win": "electron-builder --win",
-    "release": "electron-builder --publish always"
+    "release": "electron-builder -mw --publish always"
   },
   "build": {
     "appId": "com.mrq.floralnotes",
     "productName": "Floral Notes",
+    "files": [
+      "main.js",
+      "preload.js",
+      "copy_dir.js",
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "releaseInfo": {
+      "releaseName": "🌸 拾光手记 v1.0.0 初版发布",
+      "releaseNotesFile": "changelogs/v1.0.0.md"
+    },
     "directories": {
       "output": "release"
     },
     "publish": [
       {
         "provider": "github",
-        "owner": "mrq",
-        "repo": "floral-notes"
+        "owner": "Mr-Q526",
+        "repo": "time-notes",
+        "vPrefixedTagName": true,
+        "releaseType": "draft"
       }
     ],
     "mac": {
@@ -33,8 +50,7 @@
     },
     "win": {
       "target": [
-        "nsis",
-        "portable"
+        "nsis"
       ]
     },
     "nsis": {
@@ -45,5 +61,8 @@
   "devDependencies": {
     "electron": "^28.0.0",
     "electron-builder": "^26.8.1"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.3"
   }
 }

@@ -21,5 +21,9 @@ contextBridge.exposeInMainWorld('api', {
         getDataPath: () => ipcRenderer.invoke('settings:getDataPath'),
         openDataDir: () => ipcRenderer.invoke('settings:openDataDir'),
         changeDataDir: () => ipcRenderer.invoke('settings:changeDataDir')
+    },
+    updater: {
+        onUpdateStatus: (callback) => ipcRenderer.on('update-status', (_, data) => callback(data)),
+        installUpdate: () => ipcRenderer.invoke('updater:install')
     }
 });

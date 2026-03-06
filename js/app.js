@@ -614,10 +614,22 @@ const Scrapbook = {
             return;
         }
         grid.innerHTML = stickers.map(s =>
-            `<button class="sticker-item" data-sticker-path="${s.path}" title="${s.name}"><img src="file://${s.path}" alt="sticker"></button>`
+            `<div class="sticker-item-wrapper">
+                <button class="sticker-item" data-sticker-path="${s.path}" title="${s.name}"><img src="file://${s.path}" alt="sticker"></button>
+                <button class="sticker-delete-btn" data-sticker-name="${s.name}" title="删除贴纸">✕</button>
+            </div>`
         ).join('');
         grid.querySelectorAll('.sticker-item').forEach(btn => {
             btn.addEventListener('click', () => this.addImageSticker(btn.dataset.stickerPath));
+        });
+        grid.querySelectorAll('.sticker-delete-btn').forEach(btn => {
+            btn.addEventListener('click', async (e) => {
+                e.stopPropagation();
+                if (confirm(`确定要删除这个贴纸吗？🥺`)) {
+                    await window.api.stickers.delete(btn.dataset.stickerName);
+                    this.loadCustomStickers();
+                }
+            });
         });
     },
 
@@ -1079,6 +1091,86 @@ const App = {
         // Navigation
         document.querySelectorAll('.nav-btn').forEach(btn => {
             btn.addEventListener('click', () => this.switchView(btn.dataset.view));
+        });
+
+        // Auto-update notifications
+        if (typeof window.api !== 'undefined' && window.api.updater) {
+            window.api.updater.onUpdateStatus((data) => {
+                if (data.status === 'available') {
+                    this.showUpdateToast(`🌟 发现新版本 v${data.version}，正在后台下载...`);
+                } else if (data.status === 'downloading') {
+                    this.updateDownloadProgress(data.percent);
+                } else if (data.status === 'downloaded') {
+                    this.showUpdateBanner(data.version);
+                }
+            });
+        }
+    },
+
+    showUpdateToast(msg) {
+        // Remove existing update toast if any
+        const existing = document.getElementById('updateToast');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.id = 'updateToast';
+        toast.textContent = msg;
+        toast.style.cssText = `
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            padding: 10px 24px; border-radius: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white; font-weight: 700; font-size: 13px; font-family: Nunito, sans-serif;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 2000; animation: slideUp 0.3s ease;
+        `;
+        document.body.appendChild(toast);
+    },
+
+    updateDownloadProgress(percent) {
+        const toast = document.getElementById('updateToast');
+        if (toast) {
+            toast.textContent = `⬇️ 正在下载更新... ${percent}%`;
+        }
+    },
+
+    showUpdateBanner(version) {
+        // Remove download toast
+        const toast = document.getElementById('updateToast');
+        if (toast) toast.remove();
+
+        const banner = document.createElement('div');
+        banner.id = 'updateBanner';
+        banner.style.cssText = `
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            padding: 12px 20px; border-radius: var(--radius-lg);
+            background: white; border: 2px solid var(--primary);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            z-index: 2000; display: flex; align-items: center; gap: 12px;
+            font-family: Nunito, sans-serif; animation: slideUp 0.3s ease;
+        `;
+        banner.innerHTML = `
+            <span style="font-size:14px;font-weight:700;color:var(--text-primary)">
+                🎉 v${version} 已下载完毕！
+            </span>
+            <button id="restartUpdateBtn" style="
+                padding: 6px 16px; border: none; border-radius: 20px;
+                background: linear-gradient(135deg, var(--primary), var(--primary-light));
+                color: white; font-weight: 700; font-size: 13px; font-family: inherit;
+                cursor: pointer; box-shadow: 0 2px 10px var(--shadow-pink);
+            ">🔄 立即重启更新</button>
+            <button id="dismissUpdateBtn" style="
+                padding: 6px 12px; border: none; border-radius: 20px;
+                background: var(--primary-pale); color: var(--text-secondary);
+                font-weight: 600; font-size: 12px; font-family: inherit; cursor: pointer;
+            ">稍后</button>
+        `;
+        document.body.appendChild(banner);
+
+        document.getElementById('restartUpdateBtn').addEventListener('click', () => {
+            window.api.updater.installUpdate();
+        });
+        document.getElementById('dismissUpdateBtn').addEventListener('click', () => {
+            banner.remove();
         });
     },
 

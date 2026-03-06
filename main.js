@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const { autoUpdater } = require('electron-updater');
 
 let mainWindow;
 
@@ -58,6 +59,42 @@ function createWindow() {
 
   mainWindow.loadFile('index.html');
   mainWindow.once('ready-to-show', () => mainWindow.show());
+
+  // --- Auto-update ---
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on('update-available', (info) => {
+    mainWindow.webContents.send('update-status', {
+      status: 'available',
+      version: info.version
+    });
+  });
+
+  autoUpdater.on('download-progress', (progress) => {
+    mainWindow.webContents.send('update-status', {
+      status: 'downloading',
+      percent: Math.round(progress.percent)
+    });
+  });
+
+  autoUpdater.on('update-downloaded', (info) => {
+    mainWindow.webContents.send('update-status', {
+      status: 'downloaded',
+      version: info.version
+    });
+  });
+
+  autoUpdater.on('error', (err) => {
+    console.error('Auto-update error:', err);
+  });
+
+  // Check for updates after a short delay
+  setTimeout(() => {
+    autoUpdater.checkForUpdates().catch(err => {
+      console.error('Update check failed:', err);
+    });
+  }, 3000);
 }
 
 // === Diary IPC ===
@@ -177,6 +214,11 @@ ipcMain.handle('stickers:delete', async (_, filename) => {
   const p = path.join(getStickersDir(), filename);
   if (fs.existsSync(p)) { fs.unlinkSync(p); return true; }
   return false;
+});
+
+// === Auto-update IPC ===
+ipcMain.handle('updater:install', async () => {
+  autoUpdater.quitAndInstall();
 });
 
 app.whenReady().then(createWindow);

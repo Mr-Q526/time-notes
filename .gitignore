@@ -95,3 +95,6 @@ dist/
 *.AppImage
 *.deb
 *.rpm
+
+# Changelogs (Do not push to GitHub)
+changelogs/
