@@ -4,12 +4,39 @@ const fs = require('fs');
 
 let mainWindow;
 
+// --- Config for custom data path ---
+const getConfigFile = () => path.join(app.getPath('userData'), 'config.json');
+
+function loadConfig() {
+  const configFile = getConfigFile();
+  if (fs.existsSync(configFile)) {
+    try {
+      return JSON.parse(fs.readFileSync(configFile, 'utf-8'));
+    } catch (e) {
+      console.error('Failed to load config', e);
+    }
+  }
+  return {};
+}
+
+function saveConfig(config) {
+  fs.writeFileSync(getConfigFile(), JSON.stringify(config, null, 2));
+}
+
 // Data directories
 function ensureDir(dir) {
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
-const getDataDir = () => ensureDir(path.join(app.getPath('userData'), 'cute-diary-data'));
+
+const getDataDir = () => {
+  const config = loadConfig();
+  if (config.customDataPath && fs.existsSync(config.customDataPath)) {
+    return ensureDir(config.customDataPath);
+  }
+  return ensureDir(path.join(app.getPath('userData'), 'cute-diary-data'));
+};
+
 const getDiaryDir = () => ensureDir(path.join(getDataDir(), 'diary'));
 const getScrapbookDir = () => ensureDir(path.join(getDataDir(), 'scrapbook'));
 
@@ -78,6 +105,42 @@ ipcMain.handle('settings:getDataPath', async () => getDataDir());
 ipcMain.handle('settings:openDataDir', async () => {
   const { shell } = require('electron');
   shell.openPath(getDataDir());
+});
+
+ipcMain.handle('settings:changeDataDir', async () => {
+  const { dialog } = require('electron');
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: '选择新的数据存储目录',
+    properties: ['openDirectory', 'createDirectory']
+  });
+
+  if (result.canceled || !result.filePaths.length) return null;
+
+  const newDir = result.filePaths[0];
+  const oldDir = getDataDir();
+
+  if (newDir === oldDir) return null;
+
+  try {
+    // Copy all contents from oldDir to newDir
+    const { copyDirSync } = require('./copy_dir.js');
+    copyDirSync(oldDir, newDir);
+
+    // Save new path to config
+    const config = loadConfig();
+    config.customDataPath = newDir;
+    saveConfig(config);
+
+    // Relaunch app to apply changes safely
+    app.relaunch();
+    app.exit();
+
+    return newDir;
+  } catch (error) {
+    console.error('Failed to change data dir:', error);
+    dialog.showErrorBox('移动数据失败', error.message);
+    return null;
+  }
 });
 
 // === Custom Stickers IPC ===

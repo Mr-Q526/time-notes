@@ -2,13 +2,14 @@
   "name": "floral-notes",
   "version": "1.0.0",
   "description": "拾光手记 - 拾起生活里细碎美好的时光，温暖又有纪念意义",
-  "main": "main.js",
+  "repository": "github:mrq/floral-notes",
   "scripts": {
     "start": "electron .",
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "build:mac": "electron-builder --mac",
-    "build:win": "electron-builder --win"
+    "build:win": "electron-builder --win",
+    "release": "electron-builder --publish always"
   },
   "build": {
     "appId": "com.mrq.floralnotes",
@@ -16,6 +17,13 @@
     "directories": {
       "output": "release"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "mrq",
+        "repo": "floral-notes"
+      }
+    ],
     "mac": {
       "category": "public.app-category.lifestyle",
       "target": [

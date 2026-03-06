@@ -1027,6 +1027,31 @@ const Settings = {
                 window.api.settings.openDataDir();
             }
         });
+
+        // Change data directory
+        document.getElementById('changeDataDirBtn').addEventListener('click', async () => {
+            if (typeof window.api !== 'undefined' && window.api.settings && window.api.settings.changeDataDir) {
+                const btn = document.getElementById('changeDataDirBtn');
+                const originalText = btn.textContent;
+                btn.textContent = '⏳ 移动中...';
+                btn.disabled = true;
+
+                try {
+                    const newPath = await window.api.settings.changeDataDir();
+                    if (newPath) {
+                        alert(`数据已成功迁移至：\n${newPath}\n\n应用即将重新加载配置。`);
+                    }
+                } catch (e) {
+                    console.error(e);
+                    alert('修改路径失败');
+                } finally {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
+            } else {
+                alert('该环境不支持修改存储位置');
+            }
+        });
     }
 };
 

@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('api', {
     },
     settings: {
         getDataPath: () => ipcRenderer.invoke('settings:getDataPath'),
-        openDataDir: () => ipcRenderer.invoke('settings:openDataDir')
+        openDataDir: () => ipcRenderer.invoke('settings:openDataDir'),
+        changeDataDir: () => ipcRenderer.invoke('settings:changeDataDir')
     }
 });
