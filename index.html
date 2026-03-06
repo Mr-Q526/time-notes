@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸 拾光手记 - Time Notes</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <!-- Floating decorations -->
+    <div class="floating-decorations">
+        <span class="float-item" style="top:8%;left:4%;animation-delay:0s">⭐</span>
+        <span class="float-item" style="top:25%;left:93%;animation-delay:1.5s">🌸</span>
+        <span class="float-item" style="top:65%;left:2%;animation-delay:3s">💕</span>
+        <span class="float-item" style="top:80%;left:90%;animation-delay:4.5s">✨</span>
+        <span class="float-item" style="top:50%;left:96%;animation-delay:2s">☁️</span>
+    </div>
+
+    <div class="app-container">
+        <!-- macOS title bar drag region -->
+        <div class="titlebar-drag"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🌸</span>
+                    <span class="logo-text">拾光手记</span>
+                </div>
+            </div>
+
+            <nav class="nav-tabs">
+                <button class="nav-btn active" data-view="diary" id="navDiary">
+                    <span class="nav-icon">📔</span>
+                    <span class="nav-label">日记本</span>
+                </button>
+                <button class="nav-btn" data-view="scrapbook" id="navScrapbook">
+                    <span class="nav-icon">🎨</span>
+                    <span class="nav-label">手账本</span>
+                </button>
+            </nav>
+            <div class="nav-tabs nav-tabs-bottom">
+                <button class="nav-btn nav-btn-settings" data-view="settings" id="navSettings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">设置</span>
+                </button>
+            </div>
+
+            <!-- Diary panel: calendar -->
+            <div class="sidebar-panel" id="diaryPanel">
+                <div class="mini-calendar" id="miniCalendar"></div>
+            </div>
+
+            <!-- Scrapbook panel: pages + stickers -->
+            <div class="sidebar-panel hidden" id="scrapbookPanel">
+                <div class="panel-section">
+                    <div class="panel-section-header">
+                        <h3>📑 我的手账</h3>
+                        <button class="btn-icon" id="addPageBtn" title="新建手账页">➕</button>
+                    </div>
+                    <div class="page-list" id="pageList"></div>
+                </div>
+                <div class="panel-section sticker-section">
+                    <h3>🎨 贴纸库</h3>
+                    <div class="sticker-tabs" id="stickerTabs">
+                        <button class="sticker-tab active" data-category="animals">🐰</button>
+                        <button class="sticker-tab" data-category="expressions">😊</button>
+                        <button class="sticker-tab" data-category="nature">🌸</button>
+                        <button class="sticker-tab" data-category="food">🍰</button>
+                        <button class="sticker-tab" data-category="decorations">❤️</button>
+                        <button class="sticker-tab" data-category="marks">📌</button>
+                        <button class="sticker-tab" data-category="custom">📷</button>
+                    </div>
+                    <div class="sticker-grid" id="stickerGrid"></div>
+                    <button class="btn-import-sticker" id="importStickerBtn">📁 导入我的贴纸</button>
+                </div>
+            </div>
+
+            <!-- Settings panel (empty - settings uses main content) -->
+            <div class="sidebar-panel hidden" id="settingsPanel">
+                <div class="settings-sidebar-info">
+                    <div class="empty-state">
+                        <div class="empty-icon">⚙️</div>
+                        <p>在右侧调整你的<br>个性化设置</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Diary View -->
+            <div class="view active" id="diaryView">
+                <div class="diary-header">
+                    <div class="diary-date-nav">
+                        <button class="btn-icon" id="prevDay">◀</button>
+                        <h2 class="diary-date" id="diaryDate"></h2>
+                        <button class="btn-icon" id="nextDay">▶</button>
+                        <button class="btn-small" id="todayBtn">今天</button>
+                    </div>
+                    <div class="diary-meta">
+                        <div class="meta-group">
+                            <span class="meta-label">心情</span>
+                            <div class="mood-options" id="moodOptions">
+                                <button class="mood-btn" data-mood="😊">😊</button>
+                                <button class="mood-btn" data-mood="😍">😍</button>
+                                <button class="mood-btn" data-mood="🥰">🥰</button>
+                                <button class="mood-btn" data-mood="😄">😄</button>
+                                <button class="mood-btn" data-mood="😢">😢</button>
+                                <button class="mood-btn" data-mood="😡">😡</button>
+                                <button class="mood-btn" data-mood="😴">😴</button>
+                                <button class="mood-btn" data-mood="🤔">🤔</button>
+                            </div>
+                        </div>
+                        <div class="meta-group">
+                            <span class="meta-label">天气</span>
+                            <div class="weather-options" id="weatherOptions">
+                                <button class="weather-btn" data-weather="☀️">☀️</button>
+                                <button class="weather-btn" data-weather="⛅">⛅</button>
+                                <button class="weather-btn" data-weather="🌧️">🌧️</button>
+                                <button class="weather-btn" data-weather="❄️">❄️</button>
+                                <button class="weather-btn" data-weather="🌈">🌈</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="diary-editor-container">
+                    <div id="diaryEditor"></div>
+                </div>
+                <div class="diary-footer">
+                    <div class="diary-footer-left">
+                        <button class="btn-paper-picker" id="paperPickerBtn">📄 纸张质感</button>
+                    </div>
+                    <span class="save-status" id="saveStatus">✨ 准备就绪</span>
+                </div>
+
+                <!-- Paper picker popover -->
+                <div class="paper-popover hidden" id="paperPopover">
+                    <div class="paper-popover-header">
+                        <h4>📄 选择纸张质感</h4>
+                        <button class="btn-icon paper-popover-close" id="closePaperPopover">✕</button>
+                    </div>
+                    <div class="paper-grid" id="paperGridInline"></div>
+                    <div class="paper-popover-footer">
+                        <label class="default-paper-toggle">
+                            <span>⭐ 设为新日记默认纸张</span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="defaultPaperToggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scrapbook View -->
+            <div class="view" id="scrapbookView">
+                <div class="scrapbook-toolbar">
+                    <div class="toolbar-group">
+                        <button class="tool-btn" id="addTextBtn" title="添加文字">📝 文字</button>
+                        <button class="tool-btn" id="changeBgBtn" title="更换背景">🖼️ 背景</button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="tool-btn" id="deleteSelectedBtn" title="删除选中">🗑️ 删除</button>
+                        <button class="tool-btn" id="clearCanvasBtn" title="清空画布">🧹 清空</button>
+                    </div>
+                    <div class="toolbar-group">
+                        <button class="tool-btn primary" id="saveCanvasBtn" title="保存">💾 保存</button>
+                    </div>
+                </div>
+                <div class="canvas-container" id="canvasContainer">
+                    <canvas id="scrapbookCanvas"></canvas>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div class="view" id="settingsView">
+                <div class="settings-container">
+                    <h2 class="settings-title">⚙️ 设置</h2>
+
+                    <!-- Appearance -->
+                    <div class="settings-card">
+                        <h3 class="settings-card-title">🎨 外观设置</h3>
+                        <div class="settings-row">
+                            <div class="settings-label">
+                                <span class="settings-label-text">主题颜色</span>
+                                <span class="settings-label-desc">更换应用的主题配色</span>
+                            </div>
+                            <div class="theme-options" id="themeOptions">
+                                <button class="theme-dot active" data-theme="pink"
+                                    style="background:linear-gradient(135deg,#FF6B8A,#FF8FA3)" title="粉色"></button>
+                                <button class="theme-dot" data-theme="purple"
+                                    style="background:linear-gradient(135deg,#7C5CFC,#A78BFA)" title="紫色"></button>
+                                <button class="theme-dot" data-theme="blue"
+                                    style="background:linear-gradient(135deg,#3B82F6,#60A5FA)" title="蓝色"></button>
+                                <button class="theme-dot" data-theme="green"
+                                    style="background:linear-gradient(135deg,#10B981,#34D399)" title="绿色"></button>
+                                <button class="theme-dot" data-theme="orange"
+                                    style="background:linear-gradient(135deg,#F59E0B,#FBBF24)" title="橙色"></button>
+                            </div>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-label">
+                                <span class="settings-label-text">编辑器字号</span>
+                                <span class="settings-label-desc">调整日记编辑区的文字大小</span>
+                            </div>
+                            <div class="font-size-control">
+                                <button class="btn-icon" id="fontSizeDown">−</button>
+                                <span class="font-size-value" id="fontSizeValue">15px</span>
+                                <button class="btn-icon" id="fontSizeUp">+</button>
+                            </div>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-label">
+                                <span class="settings-label-text">背景圆点</span>
+                                <span class="settings-label-desc">显示背景装饰圆点图案</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="bgPatternToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-label">
+                                <span class="settings-label-text">浮动装饰</span>
+                                <span class="settings-label-desc">显示漂浮的星星、花朵等装饰</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="floatingToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Editor -->
+                    <div class="settings-card">
+                        <h3 class="settings-card-title">📝 编辑器设置</h3>
+                        <div class="settings-row">
+                            <div class="settings-label">
+                                <span class="settings-label-text">自动保存</span>
+                                <span class="settings-label-desc">编辑后自动保存日记内容</span>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="autoSaveToggle" checked>
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-label">
+                                <span class="settings-label-text">保存延迟</span>
+                                <span class="settings-label-desc">停止输入后多久自动保存</span>
+                            </div>
+                            <select class="settings-select" id="autoSaveDelay">
+                                <option value="500">0.5 秒</option>
+                                <option value="1000">1 秒</option>
+                                <option value="1500" selected>1.5 秒</option>
+                                <option value="3000">3 秒</option>
+                                <option value="5000">5 秒</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Data -->
+                    <div class="settings-card">
+                        <h3 class="settings-card-title">💾 数据管理</h3>
+                        <div class="settings-row">
+                            <div class="settings-label">
+                                <span class="settings-label-text">存储位置</span>
+                                <span class="settings-label-desc" id="dataPathDisplay">加载中...</span>
+                            </div>
+                            <button class="btn-small" id="openDataDirBtn">📂 打开</button>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-label">
+                                <span class="settings-label-text">日记条数</span>
+                                <span class="settings-label-desc" id="diaryCountDisplay">0 篇日记</span>
+                            </div>
+                        </div>
+                        <div class="settings-row">
+                            <div class="settings-label">
+                                <span class="settings-label-text">手账页数</span>
+                                <span class="settings-label-desc" id="scrapbookCountDisplay">0 个手账页</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- About -->
+                    <div class="settings-card">
+                        <h3 class="settings-card-title">🌸 关于</h3>
+                        <div class="about-info">
+                            <p class="about-app-name">拾光手记 <span class="about-version">v1.0.0</span></p>
+                            <p class="about-tagline">拾起生活里细碎美好的时光，温暖又有纪念意义 ✨</p>
+                            <div class="about-divider"></div>
+                            <div class="about-author">
+                                <p>👤 <strong>作者</strong>：MrQ</p>
+                                <p>📦 <strong>仓库</strong>：<a href="#" id="repoLink"
+                                        class="about-link">github.com/mrq/floral-notes</a></p>
+                            </div>
+                            <div class="about-divider"></div>
+                            <p class="about-contribute">🤝 欢迎提交代码贡献或提出建议！<br>如果觉得好用，请给项目一个 ⭐ 吧～</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Background Modal -->
+    <div class="modal hidden" id="bgModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🖼️ 选择背景</h3>
+                <button class="btn-icon modal-close" id="closeBgModal">✕</button>
+            </div>
+            <div class="bg-options" id="bgOptions"></div>
+        </div>
+    </div>
+
+    <!-- Text Modal -->
+    <div class="modal hidden" id="textModal">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📝 添加文字</h3>
+                <button class="btn-icon modal-close" id="closeTextModal">✕</button>
+            </div>
+            <div class="text-input-area">
+                <textarea id="textInput" placeholder="输入文字..." rows="3"></textarea>
+                <div class="text-options">
+                    <select id="textColor">
+                        <option value="#FF6B8A">粉色</option>
+                        <option value="#7C5CFC">紫色</option>
+                        <option value="#4ECDC4">薄荷绿</option>
+                        <option value="#FFB347">橙色</option>
+                        <option value="#333333">黑色</option>
+                    </select>
+                    <select id="textSize">
+                        <option value="16">小</option>
+                        <option value="24" selected>中</option>
+                        <option value="36">大</option>
+                        <option value="48">特大</option>
+                    </select>
+                </div>
+                <button class="btn-primary" id="addTextConfirm">✨ 添加</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
